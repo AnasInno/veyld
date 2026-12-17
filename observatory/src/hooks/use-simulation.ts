@@ -138,6 +138,7 @@ export interface SimulationData {
   }[];
   storyChapters: {
     chapter: number;
+    rows?: {id:number; node:number; age:number; parents:number[]; adjacent:number[]}[];
     tickStart: number;
     tickEnd: number;
     title: string;

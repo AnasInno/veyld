@@ -1,3 +1,4 @@
+import {chronicle} from "./chronicle.mjs"
 import {snapshot} from './snapshot.mjs'
 import {readFileSync} from 'node:fs'
 import {gzipSync} from 'node:zlib'
@@ -10,6 +11,7 @@ try{
  const g=await (await fetch('http://127.0.0.1:8765/state',{signal:AbortSignal.timeout(3000)})).json()
  if(g.t>tick){
  d.globe=g
+ d.storyChapters=chronicle(d.storyChapters)
  d.timestamp=Date.now()
  d.simulationStartTime=new Date(d.timestamp-g.u*1000).toISOString()
  d.nodeEnergyData=g.e.map((energy,nodeId)=>({energy,nodeId,agentCount:g.a.filter(a=>a[1]===nodeId).length}))

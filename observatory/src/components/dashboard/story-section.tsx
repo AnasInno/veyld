@@ -26,11 +26,10 @@ export default function StorySection({ data }: { data: SimulationData }) {
       {/* Header */}
       <div className="mb-5">
         <h2 className="text-lg font-semibold text-foreground">
-          The Story So Far
+          The Book of Rooms
         </h2>
         <p className="text-sm text-muted-foreground">
-          A chronicle of this civilisation&apos;s journey — a new chapter is
-          written every {ticksPerChapter.toLocaleString()} ticks
+          An imagined keeper reads the world’s checkpoints every 50,000 ticks. Rooms are nodes, doors are direct links, and clocks measure age.
         </p>
       </div>
 
@@ -68,13 +67,13 @@ export default function StorySection({ data }: { data: SimulationData }) {
           <BookOpen className="w-4 h-4 text-muted-foreground" />
           <span className="text-sm text-muted-foreground">
             {storyChapters.length === 0
-              ? "No chapters yet — the first chapter will be written at tick 1,000"
+              ? "No chapters yet — the first chapter will be written at tick 50,000"
               : `${storyChapters.length} chapter${storyChapters.length !== 1 ? "s" : ""}`}
           </span>
         </div>
         {storyChapters.length > 1 && (
           <button
-            onClick={() => setChronological(!chronological)}
+            onClick={() => {setChronological(!chronological); setExpandedChapter(chronological ? storyChapters.at(-1)!.chapter : storyChapters[0].chapter)}}
             className="text-[11px] text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded cursor-pointer"
           >
             {chronological ? "Newest first ↓" : "Read in order ↑"}
@@ -104,7 +103,7 @@ export default function StorySection({ data }: { data: SimulationData }) {
 
             return (
               <div
-                key={ch.chapter}
+                key={ch.chapter} id={`entry-${ch.chapter}`}
                 className={`bg-card border rounded-xl transition-all ${
                   isLatest
                     ? "border-indigo-200 ring-1 ring-indigo-100"
@@ -113,7 +112,7 @@ export default function StorySection({ data }: { data: SimulationData }) {
               >
                 {/* Chapter header */}
                 <button
-                  onClick={() =>
+                  aria-expanded={isExpanded} onClick={() =>
                     setExpandedChapter(isExpanded ? null : ch.chapter)
                   }
                   className="w-full flex items-center justify-between px-5 py-4 cursor-pointer group"
@@ -160,12 +159,21 @@ export default function StorySection({ data }: { data: SimulationData }) {
                         {ch.content.split("\n\n").map((paragraph, i) => (
                           <p
                             key={i}
-                            className="text-[13px] leading-relaxed text-foreground/80 mb-3 last:mb-0"
+                            className="text-[17px] leading-8 text-slate-800 mb-4 max-w-[60ch]" style={{fontFamily:"Georgia, serif"}}
                           >
                             {paragraph}
                           </p>
                         ))}
                       </div>
+                      {ch.rows && <details className="text-xs text-slate-600 mt-5">
+                        <summary className="cursor-pointer text-teal-700">Checkpoint record · tick {ch.tickEnd.toLocaleString()}</summary>
+                        {ch.rows.map(a=><p key={a.id} className="my-2 font-mono">#{a.id} · node {a.node} · age {a.age.toLocaleString()} ticks · parents {a.parents.join(", ") || "unlisted"} · linked occupants {a.adjacent.join(", ") || "none"}</p>)}
+                        <p>The extinction safeguard places a new agent beside a sole survivor. If all die, it creates a fresh pair. A checkpoint records one instant.</p>
+                      </details>}
+                      {storyChapters.some(c=>c.chapter===ch.chapter+1) && <button className="mt-5 text-sm text-teal-700 cursor-pointer" onClick={()=>{
+                        setExpandedChapter(ch.chapter+1)
+                        requestAnimationFrame(()=>document.getElementById("entry-"+(ch.chapter+1))?.scrollIntoView({block:"start"}))
+                      }}>Read chapter {ch.chapter+2} →</button>}
                     </div>
                   </div>
                 )}
