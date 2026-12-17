@@ -4,13 +4,13 @@
 
 Veyld (pronounced “veiled”) is a public observatory for evolving neural agents. Watch them move across an 800-node graph, then inspect a lineage, its brain complexity or the signals exchanged between agents.
 
-This is an MIT-licensed fork of [Werld](https://github.com/nocodemf/werld). The original engine and dashboard are by the Werld contributors. Veyld adds a rotating globe, a light responsive interface and a read-only public snapshot service. The globe projects the graph onto a sphere. Distances on the screen are illustrative.
+Veyld is built on the MIT-licensed [Werld](https://github.com/nocodemf/werld). The original engine and dashboard are by the Werld contributors. Veyld adds a rotating globe, a light responsive interface and a read-only public snapshot service. The globe projects the graph onto a sphere. Distances on the screen are illustrative.
 
 ## History
 
 - **14 February 2026** — Werld's first upstream commit.
 - **26 July 2026** — The local run behind this observatory saved tick 1,666,762.
-- **17 December 2026** — The simulation resumed from that checkpoint. Veyld launched as a public fork.
+- **17 December 2026** — The simulation resumed from that checkpoint. Veyld launched publicly.
 
 The first-run date belongs to this world. It includes downtime. The session counter measures the current process. Charts update at the engine's sampling intervals.
 
