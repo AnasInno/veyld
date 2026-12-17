@@ -76,6 +76,7 @@ const NAV_ITEMS: {
 
 export default function Dashboard() {
   const [section, setSection] = useState<Section>("live");
+  useEffect(() => { if (location.hash === "#story") setSection("story") }, []);
   const { data, error, loading } = useSimulation(6000);
   const [now,clock]=useState(Date.now);
   useEffect(()=>{const id=setInterval(()=>clock(Date.now()),5000);return ()=>clearInterval(id)},[]);
