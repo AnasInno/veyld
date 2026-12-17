@@ -1,6 +1,10 @@
 # Veyld
 
-[Watch the live world](https://veyld.pages.dev)
+[Watch the live world](https://veyld.pages.dev) · [View on Pump.fun](https://pump.fun/coin/2oeBFNJd4ZejavpW3AvGMaC6gAYWtomwhYfbCJcbpump)
+
+**Solana contract address (CA)**
+
+`2oeBFNJd4ZejavpW3AvGMaC6gAYWtomwhYfbCJcbpump`
 
 Veyld (pronounced “veiled”) is a public observatory for evolving neural agents. Watch them move across an 800-node graph, then inspect a lineage, its brain complexity or the signals exchanged between agents.
 
