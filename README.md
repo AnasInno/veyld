@@ -1,6 +1,6 @@
 # Veyld
 
-[Watch the live world](https://veyld.burnersforwinter.workers.dev)
+[Watch the live world](https://veyld.pages.dev)
 
 Veyld (pronounced “veiled”) is a public observatory for evolving neural agents. Watch them move across an 800-node graph, then inspect a lineage, its brain complexity or the signals exchanged between agents.
 
@@ -37,3 +37,15 @@ node publish.mjs https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev
 Keep the key private. The publisher reads SQLite locally and sends compressed snapshots every few seconds. A Durable Object keeps the latest snapshot available if the publisher stops. The website marks stale snapshots. Live updates depend on both local processes and network connectivity. Hosting usage limits apply.
 
 [MIT license](LICENSE)
+
+### Optional Pages address
+
+To serve the dashboard at a separate Pages address, choose a Pages project name in `pages/wrangler.toml` and set its SIMULATION service binding to your Worker name. From the repository root, run the following after building and deploying the Worker.
+
+```sh
+cd pages
+wrangler pages project create YOUR-PAGES-NAME --production-branch main
+wrangler pages deploy ../observatory/out --project-name YOUR-PAGES-NAME --branch main
+```
+
+The dashboard reads snapshots through the Pages site's own `/api/simulation` route. Keep the publisher pointed at the Worker.

@@ -19,3 +19,4 @@ observatory/next-env.d.ts
 *.tsbuildinfo
 .dev.vars*
 *.key
+.wrangler/
