@@ -1,0 +1,12 @@
+name = "veyld"
+main = "edge.mjs"
+compatibility_date = "2026-01-01"
+workers_dev = true
+[assets]
+directory = "./out"
+[[durable_objects.bindings]]
+name = "WORLD"
+class_name = "World"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["World"]

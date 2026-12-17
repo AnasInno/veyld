@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Veyld • Evolution observatory</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(125deg,#fff,#f3f8ff);min-height:100vh;color:#101c39;font:15px system-ui}main{max-width:1320px;margin:auto;padding:0 5vw}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,footer{padding:24px 0;border-bottom:1px solid #dbe3ef}footer{border-top:1px solid #dbe3ef;border-bottom:none}small,button,footer,label{font:12px monospace;letter-spacing:1.3px;color:#506280;text-transform:uppercase}strong{font-size:23px;letter-spacing:5px}i{color:#007969}figure canvas{max-width: min(100%,65vh);margin:auto}section{display:grid;grid-template-columns:1fr 1.6fr;align-items:center;padding:24px 0}h1{font-size:clamp(64px,8vw,120px);letter-spacing:-.08em;line-height:.95;margin:14px 0 24px}p{color:#435677;line-height:1.6;max-width:370px}article{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:32px 0}b{display:block;font:500 clamp(24px,3vw,39px) system-ui;letter-spacing:-1px;font-variant-numeric:tabular-nums}figure{margin:0;text-align:center;background:radial-gradient(ellipse,#a2dfff55,transparent 68%)}canvas{width:100%;aspect-ratio:1;display:block;touch-action:pan-y;cursor:grab}button{cursor:pointer;background:#ffffff;border:1px solid #b7c9df;border-radius:30px;padding:10px 16px;color:#153457}button:hover{border-color:aquamarine}#status{color:#984209}.on{color:#007969!important;text-shadow:0 0 16px #74efcd77}#agents{font:13px/2 monospace;color:#b84408;max-height:138px;overflow:auto}summary{cursor:pointer;color:#506280}details{margin-bottom:20px} @media(max-width:750px){section{display:flex;flex-direction:column;align-items:stretch;padding:24px 0}figure{margin:0 -3vw}article{margin:18px 0}small,label,footer{font-size:10px}h1{font-size:64px}header{padding:16px 0}}
+</style><main><header><strong><i>◉</i> VEYLD</strong><small id="status">Connecting</small></header>
+<section><div><small>Artificial life &nbsp; / &nbsp; 01</small><h1>Veyld<span style="color:#007969">.</span></h1>
+<p>Neural agents forage, reproduce and evolve across a network of 800 nodes. Follow the amber lights to see where they are now.</p>
+<article><div><label>World tick</label><b id="tick">—</b></div><div><label>Alive</label><b style="color:#b84408" id="pop">—</b></div><div><label>Births</label><b id="birth">—</b></div><div><label>Deaths</label><b id="death">—</b></div></article>
+<details open><summary>Agent &nbsp; / &nbsp; Node &nbsp; / &nbsp; Generation &nbsp; / &nbsp; Energy</summary><div id="agents"></div></details></div>
+<figure><canvas aria-label="Rotating projection of the live world graph"></canvas><div class="row"><small><i>●</i> Energy nodes &nbsp; <span style="color:#b84408">● Agents</span></small><button>Pause spin</button></div></figure></section>
+<footer><span>First run · 26 July 2026</span><span>Resumed from tick 1,666,762</span><span>Session <i id="time">—</i></span></footer></main>
+<script>
+const $=id=>document.getElementById(id),c=document.querySelector('canvas'),g=c.getContext('2d'),btn=document.querySelector('button')
+c.width=c.height=1200
+let s,edges=[],last=0,angle=0,spin=!matchMedia('(prefers-reduced-motion: reduce)').matches
+function label(){btn.textContent=spin?'Pause spin':'Start spin'}
+label();btn.onclick=()=>{spin=!spin;label()}
+c.onpointerdown=e=>c.setPointerCapture(e.pointerId)
+c.onpointermove=e=>{if(c.hasPointerCapture(e.pointerId))angle+=e.movementX*.01}
+async function poll(){
+try{
+const get=async path=>(await fetch(path,{signal:AbortSignal.timeout(25000)})).json()
+if(!edges.length)edges=await get('/graph')
+let n=await get('/state')
+if(s&&n.t>s.t)last=Date.now()
+s=n
+for(let [id,v] of Object.entries({tick:s.t,pop:s.a.length,birth:s.b,death:s.d}))$(id).textContent=v.toLocaleString('en-GB')
+$('time').textContent=[Math.floor(s.u/3600),Math.floor(s.u/60)%60,s.u%60].map(v=>String(v).padStart(2,'0')).join(':')
+$('agents').innerHTML=s.a.map(([id,node,gen,e])=>'<div>#'+id+'　 /　 '+node+'　 /　 G'+gen+'　 /　 '+e+'</div>').join('')
+}catch{}
+setTimeout(poll,1200)}
+poll()
+setInterval(()=>{let ok=Date.now()-last<18000;$('status').className=ok?'on':'';$('status').textContent=ok?'● Live simulation':s?'Waiting for updates':'Connecting'},500)
+const pts=Array.from({length:800},(_,i)=>{let y=(i+.5)/400-1,r=Math.sqrt(1-y*y),a=i*.131;return [r*Math.cos(a),y,r*Math.sin(a)]})
+let prev=0
+function draw(t){
+requestAnimationFrame(draw);if(t-prev<33)return
+if(spin)angle+=Math.min(60,t-prev)*.00012
+prev=t;g.clearRect(0,0,1200,1200)
+let p=pts.map(([x,y,z])=>{let X=x*Math.cos(angle)-z*Math.sin(angle),Z=x*Math.sin(angle)+z*Math.cos(angle);return [600+510*(X*.94+y*.342),600+510*(y*.94-X*.342),Z]})
+g.strokeStyle='#286eb733';g.lineWidth=1.5;g.beginPath()
+for(let [i,j] of edges){g.moveTo(...p[i].slice(0,2));g.lineTo(...p[j].slice(0,2))}g.stroke()
+function dot(x,y,r,color){g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+p.forEach(([x,y,z],i)=>{g.globalAlpha=.55+.42*z;dot(x,y,3+z*1.6+(s?.e[i]||0)/55,z>0?'#008477':'#526bcd')})
+g.globalAlpha=1
+for(let [id,i] of s?.a||[]){let [x,y]=p[i];g.shadowColor='#ff8022';g.shadowBlur=27;dot(x,y,13,'#f65e00');g.shadowBlur=0;dot(x,y,6,'white');g.strokeStyle='#ec6413';g.beginPath();g.arc(x,y,24+6*Math.sin(t*.004),0,7);g.stroke();g.fillStyle='#9b3200';g.font='bold 24px monospace';g.fillText('#'+id,x>930?x-100:x+30,y-20)}
+}requestAnimationFrame(draw)
+</script></html>

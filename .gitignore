@@ -10,3 +10,12 @@ data/
 # Dashboard
 dashboard/.next/
 dashboard/node_modules/
+
+observatory/node_modules
+observatory/.next/
+observatory/out/
+observatory/.wrangler/
+observatory/next-env.d.ts
+*.tsbuildinfo
+.dev.vars*
+*.key
