@@ -180,6 +180,7 @@ export default function Dashboard() {
       <main className="flex-1 overflow-y-auto">
         <div className="max-w-[1440px] mx-auto px-6 py-6">
           <div className="mb-3 text-xs text-slate-600">{fresh?"● Live":"Last snapshot"} · Tick {data.overview.currentTick.toLocaleString()} · {data.overview.population} agents · Updated {new Date(data.timestamp).toLocaleString()}</div>
+          <ContractBar />
           {section==="live"?<iframe title="Live globe" src="/globe.html" style={{width:"100%",height:"max(820px,92vh)",border:0}}/>:<SectionRenderer section={section} data={data} />}
         </div>
       </main>
@@ -270,4 +271,27 @@ function SectionRenderer({
     case "agents":
       return <AgentsSection data={data} />;
   }
+}
+
+const address = "2oeBFNJd4ZejavpW3AvGMaC6gAYWtomwhYfbCJcbpump";
+
+function ContractBar() {
+  const [label, setLabel] = useState("Copy CA");
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(address);
+      setLabel("Copied");
+    } catch {
+      setLabel("Select address to copy");
+    }
+    setTimeout(() => setLabel("Copy CA"), 2500);
+  }
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-teal-100 bg-white px-4 py-3 text-xs">
+      <span className="font-semibold text-teal-800">Solana CA</span>
+      <code className="min-w-0 select-all break-all text-slate-700">{address}</code>
+      <button type="button" className="cursor-pointer rounded-lg bg-teal-50 px-3 py-2 font-medium text-teal-800 hover:bg-teal-100" onClick={copy} aria-live="polite">{label}</button>
+      <a href={`https://pump.fun/coin/${address}`} target="_blank" rel="noopener noreferrer" className="ml-auto rounded-lg bg-teal-800 px-4 py-2 font-medium text-white hover:bg-teal-900">View on Pump.fun ↗</a>
+    </div>
+  );
 }
